@@ -1,6 +1,8 @@
 /* Bac à sable VeLisp : exécute du AutoLISP dans un Web Worker. */
 
 const SCRIPT_URL = document.currentScript?.src;
+const CODEMIRROR_VERSION = "5.65.16";
+const CODEMIRROR_BASE = `https://cdn.jsdelivr.net/npm/codemirror@${CODEMIRROR_VERSION}/`;
 
 (() => {
   const EXAMPLES = {
@@ -35,6 +37,23 @@ const SCRIPT_URL = document.currentScript?.src;
     let pending = null;
     let pendingPopup = null;
     let audioContext = null;
+    let htmlObjectUrl = null;
+    let codeEditor = null;
+    let syncingEditor = false;
+
+    function codeValue() {
+      return codeEditor ? codeEditor.getValue() : codeInput.value;
+    }
+
+    function setCodeValue(value) {
+      if (!codeEditor) {
+        codeInput.value = value;
+        return;
+      }
+      syncingEditor = true;
+      codeEditor.setValue(value);
+      syncingEditor = false;
+    }
 
     function setStatus(message, kind = "ready") {
       status.textContent = message;
@@ -46,9 +65,104 @@ const SCRIPT_URL = document.currentScript?.src;
       output.dataset.kind = kind;
     }
 
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error(`Impossible de charger ${src}`));
+        document.head.appendChild(script);
+      });
+    }
+
+    function loadStyle(href) {
+      return new Promise((resolve, reject) => {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = href;
+        link.onload = resolve;
+        link.onerror = () => reject(new Error(`Impossible de charger ${href}`));
+        document.head.appendChild(link);
+      });
+    }
+
+    async function setupEditor() {
+      try {
+        await Promise.all([
+          loadStyle(`${CODEMIRROR_BASE}lib/codemirror.css`),
+          loadStyle(`${CODEMIRROR_BASE}theme/material-darker.css`),
+        ]);
+        await loadScript(`${CODEMIRROR_BASE}lib/codemirror.js`);
+        await Promise.all(
+          [
+            "mode/commonlisp/commonlisp.js",
+            "addon/edit/matchbrackets.js",
+            "addon/edit/closebrackets.js",
+            "addon/selection/active-line.js",
+          ].map((path) => loadScript(`${CODEMIRROR_BASE}${path}`)),
+        );
+
+        if (!window.CodeMirror) {
+          throw new Error("CodeMirror indisponible");
+        }
+
+        codeEditor = window.CodeMirror.fromTextArea(codeInput, {
+          theme: "material-darker",
+          mode: "text/x-common-lisp",
+          lineNumbers: true,
+          lineWrapping: true,
+          matchBrackets: true,
+          autoCloseBrackets: true,
+          styleActiveLine: true,
+          indentUnit: 2,
+          tabSize: 2,
+          extraKeys: {
+            "Ctrl-Enter": () => run(),
+            "Cmd-Enter": () => run(),
+          },
+        });
+        codeEditor.getWrapperElement().classList.add("vls-cm-code");
+        requestAnimationFrame(() => codeEditor?.refresh());
+      } catch (error) {
+        console.warn(
+          "Éditeur CodeMirror indisponible, repli sur le textarea.",
+          error,
+        );
+      }
+    }
+
+    function htmlDocument(markup) {
+      const text = String(markup ?? "");
+      if (/^\s*<!doctype/i.test(text) || /<html[\s>]/i.test(text)) {
+        return text;
+      }
+      return `<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      background: #fff;
+      color: #1d2330;
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+      margin: 1rem;
+    }
+  </style>
+</head>
+<body>${text}</body>
+</html>`;
+    }
+
     function clearHtml() {
-      htmlFrame.srcdoc = "";
+      const previous = htmlObjectUrl;
+      htmlObjectUrl = null;
+      htmlFrame.src = "about:blank";
       htmlPanel.hidden = true;
+      if (previous) {
+        URL.revokeObjectURL(previous);
+      }
     }
 
     function clearNotice() {
@@ -66,7 +180,13 @@ const SCRIPT_URL = document.currentScript?.src;
     }
 
     function renderHtml(markup) {
-      htmlFrame.srcdoc = String(markup ?? "");
+      if (htmlObjectUrl) {
+        URL.revokeObjectURL(htmlObjectUrl);
+      }
+      htmlObjectUrl = URL.createObjectURL(
+        new Blob([htmlDocument(markup)], {type: "text/html"}),
+      );
+      htmlFrame.src = htmlObjectUrl;
       htmlPanel.hidden = false;
     }
 
@@ -75,7 +195,7 @@ const SCRIPT_URL = document.currentScript?.src;
         pendingPopup.close();
         pendingPopup = null;
       }
-      if (!/\(\s*(open-url|rickroll)\b/i.test(codeInput.value)) {
+      if (!/\(\s*(open-url|rickroll)\b/i.test(codeValue())) {
         return;
       }
       pendingPopup = window.open("about:blank", "_blank");
@@ -352,7 +472,7 @@ const SCRIPT_URL = document.currentScript?.src;
     }
 
     function run() {
-      const code = codeInput.value;
+      const code = codeValue();
       if (!code.trim()) {
         setOutput("Écrivez du code AutoLISP.", "error");
         setStatus("Rien à exécuter.", "error");
@@ -402,8 +522,12 @@ const SCRIPT_URL = document.currentScript?.src;
       button.addEventListener("click", () => {
         const name = button.dataset.example;
         if (name && EXAMPLES[name]) {
-          codeInput.value = EXAMPLES[name];
-          codeInput.focus();
+          setCodeValue(EXAMPLES[name]);
+          if (codeEditor) {
+            codeEditor.focus();
+          } else {
+            codeInput.focus();
+          }
         }
       });
     }
@@ -417,10 +541,15 @@ const SCRIPT_URL = document.currentScript?.src;
 
     runButton.addEventListener("click", run);
     clearCodeButton.addEventListener("click", () => {
-      codeInput.value = "";
-      codeInput.focus();
+      setCodeValue("");
+      if (codeEditor) {
+        codeEditor.focus();
+      } else {
+        codeInput.focus();
+      }
     });
     htmlClose.addEventListener("click", clearHtml);
+    setupEditor();
   }
 
   if (document.readyState === "loading") {

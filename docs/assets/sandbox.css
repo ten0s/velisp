@@ -89,6 +89,16 @@
   width: 100%;
 }
 
+.vls-sandbox .CodeMirror {
+  border: 1px solid var(--vls-border);
+  border-radius: 0.35rem;
+  font-family: var(--md-code-font-family, monospace);
+  font-size: 0.78rem;
+  font-weight: 400;
+  height: 22rem;
+  width: 100%;
+}
+
 .vls-actions {
   align-items: center;
   display: flex;
@@ -230,6 +240,10 @@
   .vls-badge {
     display: inline-block;
     margin-top: 0.65rem;
+  }
+
+  .vls-sandbox .CodeMirror {
+    height: 18rem;
   }
 
   .vls-actions {
