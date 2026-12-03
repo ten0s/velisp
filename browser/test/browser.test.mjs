@@ -30,7 +30,7 @@ function lispString(value) {
   return JSON.stringify(value)
 }
 
-function createInterpreter() {
+function createInterpreter(options) {
   const sandbox = {
     console,
     URL,
@@ -47,7 +47,7 @@ function createInterpreter() {
   vm.runInContext(bundle, vm.createContext(sandbox), {
     filename: 'velisp.min.js',
   })
-  return sandbox.VeLispBrowser.createInterpreter()
+  return sandbox.VeLispBrowser.createInterpreter(options)
 }
 
 test('evalue du code AutoLISP sans Node', () => {
@@ -61,6 +61,51 @@ test('evalue du code AutoLISP sans Node', () => {
   assert.equal(String(interpreter.eval('(person:age data)')), '30')
   assert.equal(String(interpreter.eval('(jsc_get data "missing")')), 'MISSING')
   assert.equal(String(interpreter.eval('(not nil)')), 'T')
+})
+
+test('expose les fonctions web de la sandbox', () => {
+  const calls = []
+  const interpreter = createInterpreter({
+    host: {
+      alert: (message) => calls.push(['alert', message]),
+      html: (markup) => calls.push(['html', markup]),
+      clearHtml: () => calls.push(['clear-html']),
+      openUrl: (url) => calls.push(['open-url', url]),
+      setTitle: (title) => calls.push(['set-title', title]),
+      confetti: () => calls.push(['confetti']),
+      speak: (message) => calls.push(['speak', message]),
+      beep: (frequency) => calls.push(['beep', frequency]),
+      vibrate: (duration) => calls.push(['vibrate', duration]),
+      rickroll: () => calls.push(['rickroll']),
+      lol: () => calls.push(['lol']),
+    },
+  })
+
+  interpreter.eval('(alert "Coucou")')
+  interpreter.eval('(html "<h1>Hello</h1>")')
+  interpreter.eval('(clear-html)')
+  interpreter.eval('(open-url "https://example.com")')
+  interpreter.eval('(set-title "LOL")')
+  interpreter.eval('(confetti)')
+  interpreter.eval('(speak "Bonjour")')
+  interpreter.eval('(beep)')
+  interpreter.eval('(vibrate 300)')
+  interpreter.eval('(rickroll)')
+  interpreter.eval('(lol)')
+
+  assert.deepEqual(calls, [
+    ['alert', 'Coucou'],
+    ['html', '<h1>Hello</h1>'],
+    ['clear-html'],
+    ['open-url', 'https://example.com'],
+    ['set-title', 'LOL'],
+    ['confetti'],
+    ['speak', 'Bonjour'],
+    ['beep', 440],
+    ['vibrate', 300],
+    ['rickroll'],
+    ['lol'],
+  ])
 })
 
 test('propage les sentinelles', () => {

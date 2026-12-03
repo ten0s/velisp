@@ -21,6 +21,32 @@ interpreter.eval('(+ x 2)')
 
 Open `browser/demo.html` through a static HTTP server to try it.
 
+## Host functions
+
+The browser build exposes a few AutoLISP helpers for web interactions. They do
+nothing unless the host page provides callbacks:
+
+```js
+const interpreter = VeLispBrowser.createInterpreter({
+  host: {
+    alert: (message) => window.alert(message),
+    html: (markup) => { /* render markup */ },
+    clearHtml: () => { /* clear the HTML panel */ },
+    openUrl: (url) => window.open(url, '_blank', 'noopener'),
+    setTitle: (title) => { document.title = title },
+    confetti: () => { /* ... */ },
+    speak: (message) => speechSynthesis.speak(new SpeechSynthesisUtterance(message)),
+    beep: (frequency) => { /* Web Audio */ },
+    vibrate: (duration) => navigator.vibrate?.(duration),
+    rickroll: () => window.open('https://www.youtube.com/watch?v=dQw4w9WgXcQ'),
+    lol: () => { /* random effect */ },
+  },
+})
+```
+
+AutoLISP names: `alert`, `html`, `clear-html`, `open-url`, `set-title`,
+`confetti`, `speak`, `beep`, `vibrate`, `rickroll`, `lol`.
+
 ## What is embedded
 
 - the ANTLR parser and the VeLisp kernel;
