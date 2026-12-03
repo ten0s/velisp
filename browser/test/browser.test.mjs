@@ -15,10 +15,15 @@ const generated = `
     ((eq obj 'null) 'null)
     ((not (listp obj)) 'missing)
     ((setq pair (assoc key obj)) (cdr pair))
-    (T 'missing)))
+    (T 'missing))
+)
 
-(defun person:name (x) (jsc_get x "name"))
-(defun person:age (x) (jsc_get x "age"))
+(defun person:name (x)
+  (jsc_get x "name")
+)
+(defun person:age (x)
+  (jsc_get x "age")
+)
 `
 
 function lispString(value) {
