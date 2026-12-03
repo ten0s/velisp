@@ -344,7 +344,7 @@ const SCRIPT_URL = document.currentScript?.src;
     function getWorker() {
       if (!worker) {
         const base = SCRIPT_URL || document.baseURI;
-        worker = new Worker(new URL("velisp-worker.js", base));
+        worker = new Worker(new URL("sandbox-worker.js", base));
         worker.addEventListener("message", onWorkerMessage);
         worker.addEventListener("error", onWorkerError);
       }
