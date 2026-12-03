@@ -1,0 +1,17 @@
+{
+    "name": "velisp-browser",
+    "version": "0.8.0",
+    "private": true,
+    "type": "module",
+    "description": "Navigateur / Web Worker build for VeLisp",
+    "scripts": {
+        "build": "node build.mjs",
+        "test": "node --test test/*.test.mjs"
+    },
+    "dependencies": {
+        "antlr4": "4.10.1",
+        "buffer": "6.0.3",
+        "esbuild": "0.28.2",
+        "path-browserify": "1.0.1"
+    }
+}

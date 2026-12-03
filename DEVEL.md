@@ -179,3 +179,15 @@ $ make vl-unit
 ```
 $ make grammar
 ```
+
+### Build the browser bundle
+
+The browser / Web Worker build lives in `browser/` and does not change the
+evaluator:
+
+```
+$ make browser
+```
+
+It writes `dist/velisp.min.js` and `dist/velisp.js`. See `browser/README.md`
+for the API and the unsupported features.

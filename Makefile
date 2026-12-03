@@ -62,6 +62,12 @@ run:
 tree:
 	node src/main.js --run tree
 
+.PHONY: browser
+browser:
+	npm ci --prefix browser
+	npm --prefix browser run build
+	npm --prefix browser test
+
 .PHONY: test
 test: qunit expect-test vl-unit
 

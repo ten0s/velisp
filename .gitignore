@@ -4,6 +4,8 @@ install/
 lib64/
 mingw64/
 node_modules/
+dist/
+browser/generated/
 pkg/
 velisp*
 !linux/velisp

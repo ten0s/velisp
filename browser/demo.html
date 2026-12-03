@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VeLisp browser demo</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; padding: 2rem; background: #f6f7f9; color: #1d2330; }
+    main { max-width: 980px; margin: 0 auto; }
+    h1 { font-size: 1.4rem; }
+    p { color: #5c6576; }
+    section { background: #fff; border: 1px solid #d8dde6; border-radius: .5rem; margin: 1rem 0; overflow: hidden; }
+    h2 { font-size: .75rem; letter-spacing: .06em; margin: 0; padding: .6rem .8rem; text-transform: uppercase; background: #eef1f5; border-bottom: 1px solid #d8dde6; }
+    textarea, input, pre { box-sizing: border-box; display: block; width: 100%; border: 0; font: .85rem/1.5 ui-monospace, monospace; padding: .8rem; margin: 0; background: #fff; color: inherit; }
+    textarea { min-height: 11rem; resize: vertical; }
+    input { border-top: 1px solid #d8dde6; }
+    pre { min-height: 3rem; white-space: pre-wrap; }
+    button { margin: .8rem; padding: .5rem 1rem; border: 0; border-radius: .3rem; background: #2457d6; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: wait; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>VeLisp dans le navigateur</h1>
+  <p>Bundle autonome, sans Node, sans DCL. Le code est exécuté localement.</p>
+
+  <section>
+    <h2>Code AutoLISP</h2>
+    <textarea id="code">(defun jsc_get (obj key / pair)
+  (cond
+    ((eq obj 'missing) 'missing)
+    ((eq obj 'null) 'null)
+    ((not (listp obj)) 'missing)
+    ((setq pair (assoc key obj)) (cdr pair))
+    (T 'missing)))
+
+(defun person:name (x) (jsc_get x "name"))
+(defun person:age (x) (jsc_get x "age"))</textarea>
+  </section>
+
+  <section>
+    <h2>Données</h2>
+    <textarea id="data">(("name" . "Alice") ("age" . 30))</textarea>
+    <h2>Expression</h2>
+    <input id="expression" value="(person:name data)">
+  </section>
+
+  <button id="run" type="button">Exécuter</button>
+  <section>
+    <h2>Résultat</h2>
+    <pre id="output">Prêt.</pre>
+  </section>
+</main>
+<script src="../dist/velisp.min.js"></script>
+<script>
+  const code = document.getElementById('code')
+  const data = document.getElementById('data')
+  const expression = document.getElementById('expression')
+  const run = document.getElementById('run')
+  const output = document.getElementById('output')
+
+  function lispString(value) {
+    return '"' + value
+      .replace(/\\/g, '\\\\')
+      .replace(/"/g, '\\"')
+      .replace(/\r/g, '\\r')
+      .replace(/\n/g, '\\n') + '"'
+  }
+
+  run.addEventListener('click', () => {
+    run.disabled = true
+    try {
+      const interpreter = VeLispBrowser.createInterpreter()
+      interpreter.eval(code.value)
+      interpreter.eval(`(setq data (read ${lispString(data.value)}))`)
+      output.textContent = String(interpreter.eval(expression.value))
+      output.dataset.kind = 'ok'
+    } catch (error) {
+      output.textContent = error instanceof Error ? error.message : String(error)
+      output.dataset.kind = 'error'
+    } finally {
+      run.disabled = false
+    }
+  })
+</script>
+</body>
+</html>
