@@ -11,3 +11,6 @@ velisp*
 !linux/velisp
 !macos/velisp
 NOTICE
+site/
+docs/assets/velisp.min.js
+docs/assets/velisp.LICENSE.txt

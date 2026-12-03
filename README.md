@@ -8,6 +8,19 @@ The goal is to run AutoLISP programs outside of AutoCAD.
 Why? To learn basic AutoLISP and DCL programming, to write shell scripts, to
 run DCL dialogs just like regular applications on Windows, MacOS and Linux.
 
+## Browser build
+
+This fork adds a browser and Web Worker build of VeLisp. The documentation is
+published at <https://cglacet.github.io/velisp/>.
+
+```bash
+npm ci --prefix browser
+npm --prefix browser run build
+```
+
+See [`docs/integration.md`](docs/integration.md) for the JavaScript API and
+[`docs/sandbox.md`](docs/sandbox.md) for the interactive playground.
+
 ## Table of contents
 
 - [Windows](#windows)

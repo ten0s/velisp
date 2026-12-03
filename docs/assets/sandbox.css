@@ -1,0 +1,247 @@
+/* Bac à sable VeLisp, aligné sur le thème Zensical. */
+
+.vls-sandbox {
+  --vls-border: color-mix(in srgb, var(--md-default-fg-color) 16%, transparent);
+  --vls-muted: color-mix(in srgb, var(--md-default-fg-color) 62%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--md-code-bg-color) 35%,
+    var(--md-default-bg-color)
+  );
+  border: 1px solid var(--vls-border);
+  border-radius: 0.5rem;
+  box-shadow: var(--md-shadow-z1);
+  margin: 1.75rem 0;
+  padding: 1.25rem;
+}
+
+.vls-header {
+  align-items: start;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.vls-header h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.25rem;
+}
+
+.vls-intro {
+  color: var(--vls-muted);
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.vls-badge {
+  background: color-mix(in srgb, var(--md-primary-fg-color) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--md-primary-fg-color) 45%, transparent);
+  border-radius: 999px;
+  color: var(--md-primary-fg-color);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.25rem 0.65rem;
+  white-space: nowrap;
+}
+
+.vls-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.vls-example,
+.vls-copy {
+  background: transparent;
+  border: 1px solid var(--vls-border);
+  border-radius: 0.25rem;
+  color: var(--md-default-fg-color);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.3rem 0.6rem;
+}
+
+.vls-example:hover,
+.vls-copy:hover {
+  border-color: var(--md-primary-fg-color);
+  color: var(--md-primary-fg-color);
+}
+
+.vls-code {
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--vls-border);
+  border-radius: 0.35rem;
+  box-sizing: border-box;
+  color: var(--md-default-fg-color);
+  display: block;
+  font-family: var(--md-code-font-family, monospace);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  min-height: 18rem;
+  padding: 0.8rem;
+  resize: vertical;
+  tab-size: 2;
+  width: 100%;
+}
+
+.vls-actions {
+  align-items: center;
+  display: flex;
+  gap: 0.8rem;
+  justify-content: space-between;
+  margin: 0.9rem 0;
+}
+
+.vls-button {
+  background: var(--md-primary-fg-color);
+  border: 1px solid var(--md-primary-fg-color);
+  border-radius: 0.3rem;
+  color: var(--md-primary-bg-color);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  min-width: 8rem;
+  padding: 0.55rem 1.1rem;
+}
+
+.vls-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.vls-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.vls-status {
+  color: var(--vls-muted);
+  font-size: 0.72rem;
+  text-align: right;
+}
+
+.vls-status[data-kind="ok"] {
+  color: #1b7f3a;
+}
+
+.vls-status[data-kind="error"] {
+  color: #c62828;
+}
+
+.vls-output {
+  background: color-mix(in srgb, var(--md-default-fg-color) 4%, transparent);
+  border: 1px solid var(--vls-border);
+  border-radius: 0.35rem;
+  color: var(--md-default-fg-color);
+  font-family: var(--md-code-font-family, monospace);
+  font-size: 0.76rem;
+  line-height: 1.5;
+  margin: 0;
+  min-height: 5rem;
+  overflow: auto;
+  padding: 0.8rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.vls-output[data-kind="error"] {
+  color: #c62828;
+}
+
+.vls-html {
+  border: 1px solid var(--vls-border);
+  border-radius: 0.4rem;
+  margin-top: 0.9rem;
+  overflow: hidden;
+}
+
+.vls-html[hidden],
+.vls-notice[hidden] {
+  display: none;
+}
+
+.vls-html-head {
+  align-items: center;
+  background: color-mix(in srgb, var(--md-default-fg-color) 5%, transparent);
+  border-bottom: 1px solid var(--vls-border);
+  display: flex;
+  font-size: 0.62rem;
+  font-weight: 700;
+  justify-content: space-between;
+  letter-spacing: 0.04em;
+  padding: 0.45rem 0.7rem;
+  text-transform: uppercase;
+}
+
+.vls-html-frame {
+  background: #fff;
+  border: 0;
+  display: block;
+  height: 18rem;
+  width: 100%;
+}
+
+.vls-notice {
+  background: color-mix(in srgb, var(--md-primary-fg-color) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--md-primary-fg-color) 35%, transparent);
+  border-radius: 0.35rem;
+  font-size: 0.75rem;
+  margin: 0.9rem 0 0;
+  padding: 0.6rem 0.75rem;
+}
+
+.vls-notice a {
+  color: var(--md-primary-fg-color);
+  font-weight: 700;
+}
+
+.vls-confetti {
+  height: 100vh;
+  inset: 0;
+  pointer-events: none;
+  position: fixed;
+  width: 100vw;
+  z-index: 9999;
+}
+
+.vls-sandbox kbd {
+  background: color-mix(in srgb, var(--md-default-fg-color) 8%, transparent);
+  border: 1px solid var(--vls-border);
+  border-radius: 0.2rem;
+  font-family: var(--md-code-font-family, monospace);
+  font-size: 0.72em;
+  padding: 0.05rem 0.25rem;
+}
+
+@media (max-width: 720px) {
+  .vls-sandbox {
+    padding: 0.9rem;
+  }
+
+  .vls-header {
+    display: block;
+  }
+
+  .vls-badge {
+    display: inline-block;
+    margin-top: 0.65rem;
+  }
+
+  .vls-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .vls-status {
+    text-align: left;
+  }
+
+  .vls-button {
+    width: 100%;
+  }
+}

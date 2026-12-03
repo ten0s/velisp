@@ -62,6 +62,15 @@ run:
 tree:
 	node src/main.js --run tree
 
+.PHONY: docs
+docs:
+	npm ci --prefix browser
+	npm --prefix browser run build
+	mkdir -p docs/assets
+	cp dist/velisp.min.js docs/assets/
+	cp dist/LICENSE docs/assets/velisp.LICENSE.txt
+	zensical build --clean
+
 .PHONY: browser
 browser:
 	npm ci --prefix browser

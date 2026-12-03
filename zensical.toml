@@ -1,0 +1,56 @@
+[project]
+site_url = "https://cglacet.github.io/velisp/"
+site_name = "VeLisp navigateur"
+site_description = "Bundle VeLisp pour le navigateur et les Web Workers."
+site_author = "Christian Glacet"
+copyright = "Copyright &copy; 2026 Christian Glacet"
+repo_url = "https://github.com/cglacet/velisp"
+repo_name = "cglacet/velisp"
+edit_uri = "edit/master/docs/"
+
+extra_css = ["assets/sandbox.css"]
+extra_javascript = ["assets/sandbox.js"]
+
+nav = [
+  { "Accueil" = "index.md" },
+  { "Intégration" = "integration.md" },
+  { "Bac à sable" = "sandbox.md" },
+  { "Développement" = "development.md" },
+]
+
+[project.theme]
+language = "fr"
+features = [
+  "content.action.edit",
+  "content.code.copy",
+  "content.code.select",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.top",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Passer en mode sombre"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Passer en mode clair"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+footnotes = {}
+pymdownx.details = {}
+pymdownx.highlight.anchor_linenums = true
+pymdownx.inlinehilite = {}
+pymdownx.superfences = {}
+pymdownx.tabbed.alternate_style = true
+pymdownx.tasklist.custom_checkbox = true
+toc.permalink = true
