@@ -46,6 +46,9 @@ Le workflow `.github/workflows/docs.yml` construit le bundle, copie les
 fichiers nécessaires dans `docs/assets/`, puis déploie le site sur GitHub
 Pages.
 
+Le bac à sable charge CodeMirror 5 depuis jsDelivr pour l'éditeur de code.
+Si le CDN est indisponible, le textarea reste utilisable.
+
 ## Structure
 
 ```text
