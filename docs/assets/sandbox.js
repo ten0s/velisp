@@ -783,6 +783,7 @@ const EDITOR_THEMES = new Set([
     };
   }
 
+  // navigation.instant remplace le contenu sans réexécuter ce script.
   if (window.document$) {
     window.document$.subscribe(() => init());
     requestAnimationFrame(() => init());

@@ -172,6 +172,7 @@ class VelispStdout extends HTMLElement {
 
 class VelispRepl extends HTMLElement {
   connectedCallback() {
+    // Appelé aussi quand navigation.instant insère un nouveau bloc.
     if (this._ready || this._scheduled) {
       return;
     }

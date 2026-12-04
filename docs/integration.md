@@ -90,6 +90,35 @@ Pour une page Zensical, le composant `<velisp-repl>` suffit : un `<textarea>`,
 un script à ajouter dans `extra_javascript`, et l'interpréteur est prêt. Voir
 [Interpréteur embarqué](embed.md) pour le composant et ses options.
 
+### Navigation instantanée
+
+Zensical active `navigation.instant` : le contenu est remplacé sans recharger
+la page ni réexécuter les scripts. Un initialiseur branché uniquement sur
+`DOMContentLoaded` ne verra donc pas les blocs insérés lors d'une navigation.
+L'intégration peut fonctionner au premier chargement direct puis rester inerte
+après un clic depuis une autre page ; un rafraîchissement manuel la remet en
+état.
+
+Le composant `<velisp-repl>` gère ce cas : chaque élément s'initialise quand il
+est connecté au document. Pour une intégration manuelle, réagissez à
+`window.document$` et protégez chaque bloc avec un marqueur :
+
+```js
+function initVelisp() {
+  document.querySelectorAll("[data-velisp]").forEach((element) => {
+    if (element.dataset.velispReady) return
+    element.dataset.velispReady = "true"
+    // Créez l'interpréteur et branchez les boutons ici.
+  })
+}
+
+if (window.document$) {
+  window.document$.subscribe(initVelisp)
+} else {
+  document.addEventListener("DOMContentLoaded", initVelisp, { once: true })
+}
+```
+
 ## Web Worker
 
 Pour éviter de bloquer l'interface, placez l'interpréteur dans un worker :

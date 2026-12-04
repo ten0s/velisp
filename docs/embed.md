@@ -48,6 +48,9 @@ Puis utilisez-le dans n'importe quelle page :
 </velisp-repl>
 ```
 
+Avec `navigation.instant`, le composant s'initialise automatiquement après
+chaque navigation ; aucun code supplémentaire n'est nécessaire.
+
 Le composant ajoute le bouton **Exécuter**, le raccourci
 <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Entrée</kbd>, une zone **Résultat** et une
 zone **Sortie standard**. Les appels à `princ`, `print` ou `write-line`
