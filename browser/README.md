@@ -68,11 +68,25 @@ these. Applications can inject data with `read`:
 (person->name data)
 ```
 
+## Standard output
+
+`princ`, `print`, `write-line` and the other output primitives append their
+text to `globalThis.__velisp_stdout`. Reset that property before evaluating an
+expression if you only want the output of that expression:
+
+```js
+globalThis.__velisp_stdout = ''
+interpreter.eval('(princ "Bonjour")')
+console.log(globalThis.__velisp_stdout) // Bonjour
+```
+
+`globalThis.__velisp_stderr` captures writes to stderr in the same way.
+
 ## Shims
 
 | Module | Purpose |
 |---|---|
-| `fs` | in-memory files, enough for `load` and `open` |
+| `fs` | in-memory files for `load`/`open`, plus stdout/stderr capture |
 | `process` | `env`, `cwd`, `platform`, `stdout`, `exit` |
 | `path` | `path-browserify` |
 | `os` | `EOL`, `tmpdir`, `homedir` |

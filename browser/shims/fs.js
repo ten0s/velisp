@@ -166,9 +166,23 @@ export function readSync(fd, buffer, offset, length) {
   return slice.length
 }
 
+function writeStream(fd, buffer, offset, length) {
+  let text
+  if (typeof buffer === 'string') {
+    text = buffer
+  } else {
+    const start = offset ?? 0
+    const end = length == null ? buffer.length : start + length
+    text = buffer.subarray(start, end).toString('utf8')
+  }
+  const key = fd === 1 ? '__velisp_stdout' : '__velisp_stderr'
+  globalThis[key] = (globalThis[key] || '') + text
+  return typeof buffer === 'string' ? buffer.length : (length ?? buffer.length)
+}
+
 export function writeSync(fd, buffer, offset, length) {
   if (fd === 1 || fd === 2) {
-    return length
+    return writeStream(fd, buffer, offset, length)
   }
   const handle = handles.get(fd)
   if (handle) {

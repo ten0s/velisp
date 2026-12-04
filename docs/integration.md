@@ -68,6 +68,22 @@ const literal = JSON.stringify(data)
 interpreter.eval(`(setq data (read ${literal}))`)
 ```
 
+## Sortie standard
+
+Les primitives `princ`, `print`, `write-line`, etc. écrivent dans
+`globalThis.__velisp_stdout`. Réinitialisez la propriété avant une exécution
+pour ne récupérer que sa sortie :
+
+```js
+globalThis.__velisp_stdout = ''
+interpreter.eval('(princ "Bonjour ")')
+interpreter.eval('(princ "le monde")')
+console.log(globalThis.__velisp_stdout) // Bonjour le monde
+```
+
+`globalThis.__velisp_stderr` capture de la même façon les écritures sur la
+sortie d'erreur.
+
 ## Web Worker
 
 Pour éviter de bloquer l'interface, placez l'interpréteur dans un worker :
@@ -87,13 +103,20 @@ self.onmessage = (event) => {
           self.postMessage({type: 'action', action: 'html', markup}),
       },
     })
+    globalThis.__velisp_stdout = ''
     const result = interpreter.eval(code)
-    self.postMessage({id, ok: true, result: String(result)})
+    self.postMessage({
+      id,
+      ok: true,
+      result: String(result),
+      stdout: globalThis.__velisp_stdout || '',
+    })
   } catch (error) {
     self.postMessage({
       id,
       ok: false,
       error: error instanceof Error ? error.message : String(error),
+      stdout: globalThis.__velisp_stdout || '',
     })
   }
 }

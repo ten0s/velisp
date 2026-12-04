@@ -30,7 +30,7 @@ function lispString(value) {
   return JSON.stringify(value)
 }
 
-function createInterpreter(options) {
+function createSandbox(options) {
   const sandbox = {
     console,
     URL,
@@ -47,7 +47,14 @@ function createInterpreter(options) {
   vm.runInContext(bundle, vm.createContext(sandbox), {
     filename: 'velisp.min.js',
   })
-  return sandbox.VeLispBrowser.createInterpreter(options)
+  return {
+    sandbox,
+    interpreter: sandbox.VeLispBrowser.createInterpreter(options),
+  }
+}
+
+function createInterpreter(options) {
+  return createSandbox(options).interpreter
 }
 
 test('evalue du code AutoLISP sans Node', () => {
@@ -106,6 +113,16 @@ test('expose les fonctions web de la sandbox', () => {
     ['rickroll'],
     ['lol'],
   ])
+})
+
+test('capture la sortie standard', () => {
+  const {interpreter, sandbox} = createSandbox()
+
+  interpreter.eval('(princ "Bonjour ")')
+  interpreter.eval('(princ "le monde")')
+  interpreter.eval('(print "!")')
+
+  assert.equal(sandbox.__velisp_stdout, 'Bonjour le monde\n"!" ')
 })
 
 test('propage les sentinelles', () => {
