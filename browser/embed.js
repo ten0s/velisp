@@ -130,6 +130,14 @@ function resolveUrl(value, fallback) {
   return new URL(value || fallback, BASE_URL).href;
 }
 
+if (window.document$) {
+  window.document$.subscribe(() => injectStyles());
+} else if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", injectStyles, { once: true });
+} else {
+  injectStyles();
+}
+
 class VelispStdout extends HTMLElement {
   connectedCallback() {
     this.ensure();
@@ -164,6 +172,29 @@ class VelispStdout extends HTMLElement {
 
 class VelispRepl extends HTMLElement {
   connectedCallback() {
+    if (this._ready || this._scheduled) {
+      return;
+    }
+    if (this.querySelector("textarea")) {
+      this.initialize();
+      return;
+    }
+
+    this._scheduled = true;
+    const start = () => {
+      this._scheduled = false;
+      if (this.isConnected) {
+        this.initialize();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", start, { once: true });
+    } else {
+      requestAnimationFrame(start);
+    }
+  }
+
+  initialize() {
     if (this._ready) {
       return;
     }

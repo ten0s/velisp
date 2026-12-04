@@ -30,11 +30,27 @@ const EDITOR_THEMES = new Set([
     html: `(html "<h1>Hello depuis AutoLISP</h1><p>Ce HTML est rendu dans un iframe isolé.</p>")`,
   };
 
+  let activeInput = null;
+  let cleanup = null;
+
   function init() {
     const codeInput = document.getElementById("vls-code");
     if (!codeInput) {
+      if (cleanup) {
+        cleanup();
+        cleanup = null;
+      }
+      activeInput = null;
       return;
     }
+    if (codeInput === activeInput) {
+      return;
+    }
+    if (cleanup) {
+      cleanup();
+      cleanup = null;
+    }
+    activeInput = codeInput;
 
     const runButton = document.getElementById("vls-run");
     const clearCodeButton = document.getElementById("vls-clear-code");
@@ -746,9 +762,31 @@ const EDITOR_THEMES = new Set([
     });
 
     setupEditor();
+
+    cleanup = () => {
+      if (pending) {
+        clearTimeout(pending.timer);
+        pending = null;
+      }
+      if (pendingPopup) {
+        pendingPopup.close();
+        pendingPopup = null;
+      }
+      if (worker) {
+        worker.terminate();
+        worker = null;
+      }
+      if (htmlObjectUrl) {
+        URL.revokeObjectURL(htmlObjectUrl);
+        htmlObjectUrl = null;
+      }
+    };
   }
 
-  if (document.readyState === "loading") {
+  if (window.document$) {
+    window.document$.subscribe(() => init());
+    requestAnimationFrame(() => init());
+  } else if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init, {once: true});
   } else {
     init();
