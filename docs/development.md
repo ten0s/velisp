@@ -48,7 +48,8 @@ Pages.
 
 Le bac à sable charge CodeMirror 5 depuis jsDelivr pour l'éditeur de code.
 Si le CDN est indisponible, le textarea reste utilisable. Le thème est mémorisé
-dans `localStorage` (`velisp-sandbox-editor-theme`).
+dans `localStorage` (`velisp-editor-theme`), la même clé que le bac à sable du
+projet `jsonschema-to-autolisp`.
 
 ## Structure
 

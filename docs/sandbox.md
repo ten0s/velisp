@@ -14,6 +14,8 @@ tourne dans un Web Worker ; aucun appel serveur n'est nécessaire.
       <p class="vls-intro">
         Écrivez du AutoLISP, puis exécutez-le avec le bouton ou
         <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Entrée</kbd>.
+        <kbd>Alt</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> déplace une ligne,
+        <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>/</kbd> commente.
       </p>
     </div>
     <div class="vls-header-actions">

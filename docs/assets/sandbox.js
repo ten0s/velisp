@@ -3,7 +3,11 @@
 const SCRIPT_URL = document.currentScript?.src;
 const CODEMIRROR_VERSION = "5.65.16";
 const CODEMIRROR_BASE = `https://cdn.jsdelivr.net/npm/codemirror@${CODEMIRROR_VERSION}/`;
-const THEME_STORAGE_KEY = "velisp-sandbox-editor-theme";
+const THEME_STORAGE_KEY = "velisp-editor-theme";
+const LEGACY_THEME_KEYS = [
+  "jsc-sandbox-editor-theme",
+  "velisp-sandbox-editor-theme",
+];
 const EDITOR_THEMES = new Set([
   "auto",
   "neo",
@@ -75,8 +79,26 @@ const EDITOR_THEMES = new Set([
 
     function readStoredTheme() {
       try {
-        const value = localStorage.getItem(THEME_STORAGE_KEY);
-        return EDITOR_THEMES.has(value) ? value : "auto";
+        let value = localStorage.getItem(THEME_STORAGE_KEY);
+        let migrated = false;
+        if (!EDITOR_THEMES.has(value)) {
+          for (const key of LEGACY_THEME_KEYS) {
+            const legacy = localStorage.getItem(key);
+            if (EDITOR_THEMES.has(legacy)) {
+              value = legacy;
+              migrated = true;
+              break;
+            }
+          }
+        }
+        const theme = EDITOR_THEMES.has(value) ? value : "auto";
+        if (migrated) {
+          localStorage.setItem(THEME_STORAGE_KEY, theme);
+          for (const key of LEGACY_THEME_KEYS) {
+            localStorage.removeItem(key);
+          }
+        }
+        return theme;
       } catch {
         return "auto";
       }
@@ -85,6 +107,9 @@ const EDITOR_THEMES = new Set([
     function storeTheme(value) {
       try {
         localStorage.setItem(THEME_STORAGE_KEY, value);
+        for (const key of LEGACY_THEME_KEYS) {
+          localStorage.removeItem(key);
+        }
       } catch {
         // Le stockage local peut être indisponible en navigation privée.
       }
@@ -146,6 +171,55 @@ const EDITOR_THEMES = new Set([
       });
     }
 
+    function moveLines(cm, direction) {
+      const selections = cm.listSelections();
+      if (selections.length !== 1) {
+        return;
+      }
+
+      const selection = selections[0];
+      const from = Math.min(selection.anchor.line, selection.head.line);
+      const to = Math.max(selection.anchor.line, selection.head.line);
+      if (direction < 0 && from === 0) {
+        return;
+      }
+      if (direction > 0 && to === cm.lastLine()) {
+        return;
+      }
+
+      const block = cm.getRange(
+        {line: from, ch: 0},
+        {line: to, ch: cm.getLine(to).length},
+      );
+
+      cm.operation(() => {
+        if (direction < 0) {
+          const above = cm.getLine(from - 1);
+          cm.replaceRange(
+            `${block}\n${above}`,
+            {line: from - 1, ch: 0},
+            {line: to, ch: cm.getLine(to).length},
+            "+move",
+          );
+        } else {
+          const below = cm.getLine(to + 1);
+          cm.replaceRange(
+            `${below}\n${block}`,
+            {line: from, ch: 0},
+            {line: to + 1, ch: cm.getLine(to + 1).length},
+            "+move",
+          );
+        }
+
+        const delta = direction < 0 ? -1 : 1;
+        cm.setSelection(
+          {line: selection.anchor.line + delta, ch: selection.anchor.ch},
+          {line: selection.head.line + delta, ch: selection.head.ch},
+          {scroll: false},
+        );
+      });
+    }
+
     async function setupEditor() {
       try {
         const themeFiles = [
@@ -167,6 +241,8 @@ const EDITOR_THEMES = new Set([
             "mode/commonlisp/commonlisp.js",
             "addon/edit/matchbrackets.js",
             "addon/edit/closebrackets.js",
+            "addon/edit/trailingspace.js",
+            "addon/comment/comment.js",
             "addon/selection/active-line.js",
           ].map((path) => loadScript(`${CODEMIRROR_BASE}${path}`)),
         );
@@ -185,9 +261,18 @@ const EDITOR_THEMES = new Set([
           styleActiveLine: true,
           indentUnit: 2,
           tabSize: 2,
+          lineWiseCopyCut: true,
+          scrollPastEnd: true,
+          showTrailingSpace: true,
           extraKeys: {
             "Ctrl-Enter": () => run(),
             "Cmd-Enter": () => run(),
+            "Alt-Up": (cm) => moveLines(cm, -1),
+            "Alt-Down": (cm) => moveLines(cm, 1),
+            "Ctrl-/": "toggleComment",
+            "Cmd-/": "toggleComment",
+            "Ctrl-Shift-K": "deleteLine",
+            "Cmd-Shift-K": "deleteLine",
           },
         });
         codeEditor.getWrapperElement().classList.add("vls-cm-code");
