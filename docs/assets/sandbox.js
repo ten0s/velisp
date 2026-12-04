@@ -15,11 +15,11 @@ const EDITOR_THEMES = new Set([
 
 (() => {
   const EXAMPLES = {
-    basic: `(defun greet (name)
-  (strcat "Hello " name)
+    basic: `(defun hello (name)
+  (strcat "Bonjour " name)
 )
 
-(greet "AutoLISP")`,
+(hello "AutoLISP")`,
     web: `(set-title "VeLisp LOL")
 (alert "Coucou depuis AutoLISP")
 (confetti)`,

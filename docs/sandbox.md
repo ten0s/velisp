@@ -76,11 +76,11 @@ tourne dans un Web Worker ; aucun appel serveur n'est nécessaire.
     spellcheck="false"
     autocomplete="off"
     aria-label="Code AutoLISP"
-  >(defun greet (name)
-  (strcat "Hello " name)
+  >(defun hello (name)
+  (strcat "Bonjour " name)
 )
 
-(greet "AutoLISP")</textarea>
+(hello "AutoLISP")</textarea>
 
   <div class="vls-actions">
     <button id="vls-run" class="vls-button" type="button">
