@@ -32,9 +32,14 @@ npm ci --prefix browser
 npm --prefix browser run build
 mkdir -p docs/assets
 cp dist/velisp.min.js docs/assets/
+cp dist/velisp-embed.js docs/assets/
+cp dist/velisp-embed-worker.js docs/assets/
 cp dist/LICENSE docs/assets/velisp.LICENSE.txt
 zensical build --clean
 ```
+
+Les fichiers `velisp-embed.js` et `velisp-embed-worker.js` alimentent le
+composant `<velisp-repl>` de la page [Interpréteur embarqué](embed.md).
 
 Le site est généré dans `site/`. Pour installer Zensical :
 

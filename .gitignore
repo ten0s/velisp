@@ -13,4 +13,6 @@ velisp*
 NOTICE
 site/
 docs/assets/velisp.min.js
+docs/assets/velisp-embed.js
+docs/assets/velisp-embed-worker.js
 docs/assets/velisp.LICENSE.txt

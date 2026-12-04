@@ -19,7 +19,9 @@ npm --prefix browser run build
 ```
 
 See [`docs/integration.md`](docs/integration.md) for the JavaScript API and
-[`docs/sandbox.md`](docs/sandbox.md) for the interactive playground.
+[`docs/sandbox.md`](docs/sandbox.md) for the interactive playground. A drop-in
+`<velisp-repl>` component for documentation pages is documented in
+[`docs/embed.md`](docs/embed.md).
 
 ## Table of contents
 

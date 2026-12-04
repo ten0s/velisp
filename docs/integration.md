@@ -84,6 +84,12 @@ console.log(globalThis.__velisp_stdout) // Bonjour le monde
 `globalThis.__velisp_stderr` capture de la même façon les écritures sur la
 sortie d'erreur.
 
+## Zensical
+
+Pour une page Zensical, le composant `<velisp-repl>` suffit : un `<textarea>`,
+un script à ajouter dans `extra_javascript`, et l'interpréteur est prêt. Voir
+[Interpréteur embarqué](embed.md) pour le composant et ses options.
+
 ## Web Worker
 
 Pour éviter de bloquer l'interface, placez l'interpréteur dans un worker :

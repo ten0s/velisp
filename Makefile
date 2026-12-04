@@ -68,6 +68,8 @@ docs:
 	npm --prefix browser run build
 	mkdir -p docs/assets
 	cp dist/velisp.min.js docs/assets/
+	cp dist/velisp-embed.js docs/assets/
+	cp dist/velisp-embed-worker.js docs/assets/
 	cp dist/LICENSE docs/assets/velisp.LICENSE.txt
 	zensical build --clean
 

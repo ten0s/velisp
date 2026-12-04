@@ -19,6 +19,23 @@ interpreter.eval('(setq x 40)')
 interpreter.eval('(+ x 2)')
 ```
 
+The build also writes `dist/velisp-embed.js` and
+`dist/velisp-embed-worker.js`, a drop-in `<velisp-repl>` component for
+documentation pages. Copy those files and `velisp.min.js` next to each other,
+load `velisp-embed.js`, and use:
+
+```html
+<velisp-repl>
+  <textarea>
+(princ "Bonjour")
+  </textarea>
+</velisp-repl>
+```
+
+The component injects its own CSS and creates a worker on first run. See
+[`docs/embed.md`](../docs/embed.md) for the Zensical configuration and
+options.
+
 Open `browser/demo.html` through a static HTTP server to try it.
 
 ## Host functions

@@ -19,6 +19,7 @@ exemple pour tester des accesseurs générés par
 - un interpréteur initialisé avec le noyau et les bibliothèques Lisp pures ;
 - un système de fichiers virtuel pour `load` ;
 - des fonctions web optionnelles : alerte, HTML, confettis, etc. ;
+- un composant `<velisp-repl>` pour intégrer un interpréteur dans une page ;
 - une documentation Zensical et un bac à sable.
 
 ## Essayer
@@ -30,7 +31,8 @@ dans le navigateur.
 
 La page [Intégration](integration.md) explique comment construire le bundle,
 créer un interpréteur, le placer dans un Web Worker et brancher les fonctions
-web.
+web. Pour une page Zensical, le composant
+[`<velisp-repl>`](embed.md) demande seulement un `<textarea>` et un script.
 
 ## Licence
 

@@ -52,6 +52,10 @@ const banner = `/*! VeLisp browser bundle | GPL-3.0-or-later
  * Includes the VeLisp kernel and pure Lisp libraries; see LICENSE.
  */`
 
+const embedBanner = `/*! VeLisp embeddable interpreter | GPL-3.0-or-later
+ * Source: https://github.com/cglacet/velisp
+ */`
+
 function options(minify, outfile) {
   return {
     entryPoints: [join(here, 'entry.js')],
@@ -91,9 +95,39 @@ console.log(`Embedded ${count} Lisp files.`)
 mkdirSync(dist, {recursive: true})
 await build(options(false, join(dist, 'velisp.js')))
 await build(options(true, join(dist, 'velisp.min.js')))
+await build({
+  entryPoints: [join(here, 'embed.js')],
+  bundle: true,
+  format: 'iife',
+  globalName: 'VeLispEmbed',
+  platform: 'browser',
+  target: ['es2020'],
+  minify: true,
+  outfile: join(dist, 'velisp-embed.js'),
+  banner: {js: embedBanner},
+  legalComments: 'none',
+  logLevel: 'info',
+})
+await build({
+  entryPoints: [join(here, 'embed-worker.js')],
+  bundle: true,
+  format: 'iife',
+  platform: 'browser',
+  target: ['es2020'],
+  minify: true,
+  outfile: join(dist, 'velisp-embed-worker.js'),
+  banner: {js: embedBanner},
+  legalComments: 'none',
+  logLevel: 'info',
+})
 copyFileSync(join(root, 'LICENSE'), join(dist, 'LICENSE'))
 
-for (const name of ['velisp.js', 'velisp.min.js']) {
+for (const name of [
+  'velisp.js',
+  'velisp.min.js',
+  'velisp-embed.js',
+  'velisp-embed-worker.js',
+]) {
   const size = statSync(join(dist, name)).size
   console.log(`${name}: ${(size / 1024).toFixed(1)} KiB`)
 }

@@ -9,11 +9,12 @@ repo_name = "cglacet/velisp"
 edit_uri = "edit/master/docs/"
 
 extra_css = ["assets/sandbox.css"]
-extra_javascript = ["assets/sandbox.js"]
+extra_javascript = ["assets/sandbox.js", "assets/velisp-embed.js"]
 
 nav = [
   { "Accueil" = "index.md" },
   { "Intégration" = "integration.md" },
+  { "Interpréteur embarqué" = "embed.md" },
   { "Bac à sable" = "sandbox.md" },
   { "Développement" = "development.md" },
 ]
