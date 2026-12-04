@@ -33,7 +33,8 @@ load `velisp-embed.js`, and use:
 ```
 
 The component injects its own CSS, creates a worker on first run, and keeps
-the expression result and standard output in separate panels. See
+the expression result and standard output in separate panels. Files listed in
+`data-preload` are fetched and evaluated before the code. See
 [`docs/embed.md`](../docs/embed.md) for the Zensical configuration and
 options.
 

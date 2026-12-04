@@ -7,7 +7,8 @@
  *   </velisp-repl>
  *
  * The script injects its styles, creates a worker on first run, and evaluates
- * the textarea contents in an isolated interpreter.
+ * the textarea contents in an isolated interpreter. Optional files listed in
+ * `data-preload` are loaded before the user code.
  */
 
 const SCRIPT_URL = document.currentScript?.src || "";
@@ -260,6 +261,14 @@ class VelispRepl extends HTMLElement {
     return resolveUrl(this.getAttribute("data-bundle"), "velisp.min.js");
   }
 
+  preloadUrls() {
+    return (this.getAttribute("data-preload") || "")
+      .split(/[\s,]+/)
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .map((value) => new URL(value, document.baseURI).href);
+  }
+
   run() {
     if (this._pending) {
       return;
@@ -301,7 +310,12 @@ class VelispRepl extends HTMLElement {
     }, RUN_TIMEOUT);
 
     this._pending = { id, started, timer };
-    worker.postMessage({ id, code, bundle: this.bundleUrl() });
+    worker.postMessage({
+      id,
+      code,
+      bundle: this.bundleUrl(),
+      preload: this.preloadUrls(),
+    });
   }
 
   ensureWorker() {

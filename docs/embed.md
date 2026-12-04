@@ -75,6 +75,30 @@ le `<textarea>` :
 </velisp-repl>
 ```
 
+## Préchargement
+
+`data-preload` accepte une liste de fichiers AutoLISP séparés par des virgules
+ou des espaces. Ils sont chargés avant le code utilisateur, dans l'ordre :
+
+```html
+<velisp-repl data-preload="../assets/embed-preload-1.lsp,../assets/embed-preload-2.lsp">
+  <textarea>
+(princ (exclaim (greet "AutoLISP")))
+  </textarea>
+</velisp-repl>
+```
+
+<velisp-repl data-preload="../assets/embed-preload-1.lsp,../assets/embed-preload-2.lsp">
+  <textarea>
+(princ (exclaim (greet "AutoLISP")))
+  </textarea>
+</velisp-repl>
+
+Les chemins sont relatifs à la page. Les fichiers sont mis en cache par worker ;
+si un fichier ne peut pas être chargé, l'erreur indique son URL et le code
+utilisateur n'est pas exécuté. Les sorties produites pendant le préchargement
+ne sont pas affichées.
+
 ## Options
 
 | Attribut | Effet |
@@ -85,6 +109,7 @@ le `<textarea>` :
 | `data-status-label` | Texte de statut initial, par défaut `Prêt.` |
 | `data-result-label` | Libellé du panneau résultat, par défaut `Résultat` |
 | `data-stdout-label` | Libellé du panneau stdout, par défaut `Sortie standard` |
+| `data-preload` | Fichiers AutoLISP à charger avant le code, séparés par des virgules ou des espaces |
 
 Exemple avec des assets servis depuis un autre dossier :
 
