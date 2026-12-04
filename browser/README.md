@@ -32,7 +32,8 @@ load `velisp-embed.js`, and use:
 </velisp-repl>
 ```
 
-The component injects its own CSS and creates a worker on first run. See
+The component injects its own CSS, creates a worker on first run, and keeps
+the expression result and standard output in separate panels. See
 [`docs/embed.md`](../docs/embed.md) for the Zensical configuration and
 options.
 

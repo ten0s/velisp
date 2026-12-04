@@ -7,15 +7,15 @@ icon: lucide/component
 Le composant `<velisp-repl>` transforme un simple `<textarea>` en interpréteur
 AutoLISP. Le code s'exécute dans un Web Worker et le composant injecte lui-même
 son style : aucune feuille de style séparée n'est nécessaire. Il reste
-volontairement léger : un `<textarea>`, un bouton et une zone de sortie, sans
-CodeMirror ni dépendance externe.
+volontairement léger : un `<textarea>`, un bouton, une zone de résultat et une
+zone de sortie standard, sans CodeMirror ni dépendance externe.
 
 ## Démonstration
 
 <velisp-repl>
   <textarea>
 (defun hello (name)
-  (strcat "Bonjour " name)
+  (princ (strcat "Bonjour " name))
 )
 
 (hello "AutoLISP")
@@ -49,13 +49,31 @@ Puis utilisez-le dans n'importe quelle page :
 ```
 
 Le composant ajoute le bouton **Exécuter**, le raccourci
-<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Entrée</kbd> et une zone de résultat. La
-sortie standard est affichée en priorité ; sinon, le résultat de l'expression
-est utilisé.
+<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Entrée</kbd>, une zone **Résultat** et une
+zone **Sortie standard**. Les appels à `princ`, `print` ou `write-line`
+apparaissent dans la seconde, tandis que la valeur de l'expression reste
+visible dans la première.
+
 Chaque bloc utilise son propre worker et chaque exécution repart d'un
 interpréteur neuf : les `setq` ne persistent pas d'une exécution à l'autre. Un
 programme est interrompu après 6 secondes. Les fonctions web du bac à sable
 (`alert`, `html`, etc.) ne sont pas branchées par défaut.
+
+## Sortie standard
+
+Le panneau **Sortie standard** est un composant `<velisp-stdout>` créé
+automatiquement. Il est masqué tant que l'expression n'écrit rien sur la sortie
+standard. Pour changer son libellé ou le placer explicitement, ajoutez-le sous
+le `<textarea>` :
+
+```html
+<velisp-repl>
+  <textarea>
+(princ "Bonjour")
+  </textarea>
+  <velisp-stdout data-label="STDOUT"></velisp-stdout>
+</velisp-repl>
+```
 
 ## Options
 
@@ -65,6 +83,8 @@ programme est interrompu après 6 secondes. Les fonctions web du bac à sable
 | `data-bundle` | URL du bundle ; par défaut `velisp.min.js` à côté du script |
 | `data-run-label` | Libellé du bouton, par défaut `Exécuter` |
 | `data-status-label` | Texte de statut initial, par défaut `Prêt.` |
+| `data-result-label` | Libellé du panneau résultat, par défaut `Résultat` |
+| `data-stdout-label` | Libellé du panneau stdout, par défaut `Sortie standard` |
 
 Exemple avec des assets servis depuis un autre dossier :
 
