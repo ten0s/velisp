@@ -56,7 +56,7 @@ const interpreter = VeLispBrowser.createInterpreter()
 interpreter.eval(generatedCode)
 
 interpreter.eval('(setq data \'(("name" . "Alice") ("age" . 30)))')
-console.log(String(interpreter.eval('(person:name data)'))) // "Alice"
+console.log(String(interpreter.eval('(person->name data)'))) // "Alice"
 ```
 
 Pour injecter une chaîne de données quelconque, échappez les guillemets et

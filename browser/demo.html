@@ -36,10 +36,10 @@
     (T 'missing))
 )
 
-(defun person:name (x)
+(defun person->name (x)
   (jsc_get x "name")
 )
-(defun person:age (x)
+(defun person->age (x)
   (jsc_get x "age")
 )</textarea>
   </section>
@@ -48,7 +48,7 @@
     <h2>Données</h2>
     <textarea id="data">(("name" . "Alice") ("age" . 30))</textarea>
     <h2>Expression</h2>
-    <input id="expression" value="(person:name data)">
+    <input id="expression" value="(person->name data)">
   </section>
 
   <button id="run" type="button">Exécuter</button>

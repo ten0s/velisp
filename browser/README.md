@@ -65,7 +65,7 @@ these. Applications can inject data with `read`:
 
 ```lisp
 (setq data (read "(("name" . "Alice"))"))
-(person:name data)
+(person->name data)
 ```
 
 ## Shims

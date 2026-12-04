@@ -18,10 +18,10 @@ const generated = `
     (T 'missing))
 )
 
-(defun person:name (x)
+(defun person->name (x)
   (jsc_get x "name")
 )
-(defun person:age (x)
+(defun person->age (x)
   (jsc_get x "age")
 )
 `
@@ -57,8 +57,8 @@ test('evalue du code AutoLISP sans Node', () => {
     `(setq data (read ${lispString('(("name" . "Alice") ("age" . 30))')}))`,
   )
 
-  assert.equal(String(interpreter.eval('(person:name data)')), '"Alice"')
-  assert.equal(String(interpreter.eval('(person:age data)')), '30')
+  assert.equal(String(interpreter.eval('(person->name data)')), '"Alice"')
+  assert.equal(String(interpreter.eval('(person->age data)')), '30')
   assert.equal(String(interpreter.eval('(jsc_get data "missing")')), 'MISSING')
   assert.equal(String(interpreter.eval('(not nil)')), 'T')
 })
