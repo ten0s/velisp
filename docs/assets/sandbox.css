@@ -34,6 +34,12 @@
   margin: 0;
 }
 
+.vls-header-actions {
+  align-items: center;
+  display: flex;
+  gap: 0.6rem;
+}
+
 .vls-badge {
   background: color-mix(in srgb, var(--md-primary-fg-color) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--md-primary-fg-color) 45%, transparent);
@@ -44,6 +50,72 @@
   letter-spacing: 0.03em;
   padding: 0.25rem 0.65rem;
   white-space: nowrap;
+}
+
+.vls-icon-button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--vls-muted);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 1.15rem;
+  justify-content: center;
+  padding: 0;
+  transition: color 120ms ease;
+  width: 1.15rem;
+}
+
+.vls-icon-button svg {
+  height: 0.95rem;
+  width: 0.95rem;
+}
+
+.vls-icon-button:hover {
+  color: var(--md-primary-fg-color);
+}
+
+.vls-icon-button:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+}
+
+.vls-theme-panel {
+  align-items: center;
+  background: color-mix(in srgb, var(--md-default-fg-color) 4%, transparent);
+  border: 1px solid var(--vls-border);
+  border-radius: 0.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  padding: 0.55rem 0.7rem;
+}
+
+.vls-theme-panel[hidden] {
+  display: none;
+}
+
+.vls-theme-panel label {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.vls-theme-panel select {
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--vls-border);
+  border-radius: 0.3rem;
+  color: var(--md-default-fg-color);
+  font: inherit;
+  font-size: 0.72rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.vls-hint {
+  color: var(--vls-muted);
+  font-size: 0.68rem;
 }
 
 .vls-toolbar {
@@ -237,8 +309,7 @@
     display: block;
   }
 
-  .vls-badge {
-    display: inline-block;
+  .vls-header-actions {
     margin-top: 0.65rem;
   }
 

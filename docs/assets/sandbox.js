@@ -3,6 +3,15 @@
 const SCRIPT_URL = document.currentScript?.src;
 const CODEMIRROR_VERSION = "5.65.16";
 const CODEMIRROR_BASE = `https://cdn.jsdelivr.net/npm/codemirror@${CODEMIRROR_VERSION}/`;
+const THEME_STORAGE_KEY = "velisp-sandbox-editor-theme";
+const EDITOR_THEMES = new Set([
+  "auto",
+  "neo",
+  "material-darker",
+  "dracula",
+  "monokai",
+  "eclipse",
+]);
 
 (() => {
   const EXAMPLES = {
@@ -31,6 +40,13 @@ const CODEMIRROR_BASE = `https://cdn.jsdelivr.net/npm/codemirror@${CODEMIRROR_VE
     const htmlFrame = document.getElementById("vls-html-frame");
     const htmlClose = document.getElementById("vls-html-close");
     const notice = document.getElementById("vls-notice");
+    const settingsButton = document.getElementById("vls-editor-settings");
+    const themePanel = document.getElementById("vls-editor-theme-panel");
+    const themeSelect = document.getElementById("vls-editor-theme");
+
+    if (!settingsButton || !themePanel || !themeSelect) {
+      return;
+    }
 
     let worker = null;
     let requestId = 0;
@@ -40,6 +56,8 @@ const CODEMIRROR_BASE = `https://cdn.jsdelivr.net/npm/codemirror@${CODEMIRROR_VE
     let htmlObjectUrl = null;
     let codeEditor = null;
     let syncingEditor = false;
+    let editorTheme = readStoredTheme();
+    themeSelect.value = editorTheme;
 
     function codeValue() {
       return codeEditor ? codeEditor.getValue() : codeInput.value;
@@ -53,6 +71,48 @@ const CODEMIRROR_BASE = `https://cdn.jsdelivr.net/npm/codemirror@${CODEMIRROR_VE
       syncingEditor = true;
       codeEditor.setValue(value);
       syncingEditor = false;
+    }
+
+    function readStoredTheme() {
+      try {
+        const value = localStorage.getItem(THEME_STORAGE_KEY);
+        return EDITOR_THEMES.has(value) ? value : "auto";
+      } catch {
+        return "auto";
+      }
+    }
+
+    function storeTheme(value) {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, value);
+      } catch {
+        // Le stockage local peut être indisponible en navigation privée.
+      }
+    }
+
+    function isDarkScheme() {
+      const scheme = document.body.getAttribute("data-md-color-scheme");
+      if (scheme) {
+        return scheme === "slate";
+      }
+      return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+    }
+
+    function resolveEditorTheme() {
+      const selected = themeSelect.value || "auto";
+      if (selected !== "auto") {
+        return selected;
+      }
+      return isDarkScheme() ? "material-darker" : "neo";
+    }
+
+    function applyEditorTheme() {
+      codeEditor?.setOption("theme", resolveEditorTheme());
+    }
+
+    function closeThemePanel() {
+      themePanel.hidden = true;
+      settingsButton.setAttribute("aria-expanded", "false");
     }
 
     function setStatus(message, kind = "ready") {
@@ -88,9 +148,18 @@ const CODEMIRROR_BASE = `https://cdn.jsdelivr.net/npm/codemirror@${CODEMIRROR_VE
 
     async function setupEditor() {
       try {
+        const themeFiles = [
+          "neo",
+          "material-darker",
+          "dracula",
+          "monokai",
+          "eclipse",
+        ];
         await Promise.all([
           loadStyle(`${CODEMIRROR_BASE}lib/codemirror.css`),
-          loadStyle(`${CODEMIRROR_BASE}theme/material-darker.css`),
+          ...themeFiles.map((theme) =>
+            loadStyle(`${CODEMIRROR_BASE}theme/${theme}.css`),
+          ),
         ]);
         await loadScript(`${CODEMIRROR_BASE}lib/codemirror.js`);
         await Promise.all(
@@ -122,6 +191,15 @@ const CODEMIRROR_BASE = `https://cdn.jsdelivr.net/npm/codemirror@${CODEMIRROR_VE
           },
         });
         codeEditor.getWrapperElement().classList.add("vls-cm-code");
+        applyEditorTheme();
+        const schemeObserver = new MutationObserver(applyEditorTheme);
+        schemeObserver.observe(document.body, {
+          attributes: true,
+          attributeFilter: ["data-md-color-scheme"],
+        });
+        window
+          .matchMedia?.("(prefers-color-scheme: dark)")
+          ?.addEventListener?.("change", applyEditorTheme);
         requestAnimationFrame(() => codeEditor?.refresh());
       } catch (error) {
         console.warn(
@@ -549,6 +627,39 @@ const CODEMIRROR_BASE = `https://cdn.jsdelivr.net/npm/codemirror@${CODEMIRROR_VE
       }
     });
     htmlClose.addEventListener("click", clearHtml);
+
+    settingsButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const opening = themePanel.hidden;
+      themePanel.hidden = !opening;
+      settingsButton.setAttribute("aria-expanded", String(opening));
+      if (opening) {
+        themeSelect.focus();
+      }
+    });
+
+    themeSelect.addEventListener("change", () => {
+      editorTheme = themeSelect.value;
+      storeTheme(editorTheme);
+      applyEditorTheme();
+    });
+
+    document.addEventListener("click", (event) => {
+      if (themePanel.hidden) {
+        return;
+      }
+      if (themePanel.contains(event.target) || settingsButton.contains(event.target)) {
+        return;
+      }
+      closeThemePanel();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeThemePanel();
+      }
+    });
+
     setupEditor();
   }
 
